@@ -146,7 +146,19 @@ app_license = "mit"
 # }
 
 # Scheduled Tasks
-# ---------------
+scheduler_events = {
+    "daily": [
+        "contract_collections.api.execute"
+    ]
+}
+fixtures = [
+
+    {"dt": "Server Script"},
+    {"dt": "Client Script"},
+    {"dt": "Custom Field"},
+]
+
+
 
 # scheduler_events = {
 # 	"all": [

@@ -1,0 +1,24 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Contract",
+  "enabled": 1,
+  "modified": "2026-01-22 22:54:21.258764",
+  "module": null,
+  "name": "Contract",
+  "script": "frappe.ui.form.on(\"Contract\", {\n    refresh: function(frm) {\n      \n        if (frm.doc.docstatus === 0) {\n            console.log(\"12345\")\n            frm.add_custom_button(\"Activate Contract\", function() {\n                frappe.call({\n                    \"method\":\"contract_collections.api.activate_contract\",\n                    args:{\n                       contract_name: frm.doc.name\n                    },\n                    callback:function(res){\n                        if (!res.exc){\n                            frappe.msgprint(\"Contract Activated\");\n                        }\n                    }\n                })\n            });\n        }\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Invoice",
+  "enabled": 1,
+  "modified": "2026-01-22 16:09:51.870840",
+  "module": "Contract Collections",
+  "name": "Sales Invoice",
+  "script": "frappe.ui.form.on(\"Sales Invoice\", {\n    refresh: function(frm) {\n        if (!frm.doc.paid_amount && !frm.doc.is_return) {\n            frm.add_custom_button(\"Pay Now\", function() {\n                load_razorpay_js().then(() => {\n                    open_razorpay_checkout(frm);\n                }).catch(() => {\n                    frappe.msgprint(\"Failed to load Razorpay JS. Try again.\");\n                });\n            });\n        }\n    }\n});\n\nfunction load_razorpay_js() {\n    return new Promise((resolve, reject) => {\n        if (window.Razorpay) {\n            resolve();\n        } else {\n            let script = document.createElement('script');\n            script.src = \"https://checkout.razorpay.com/v1/checkout.js\";\n            script.onload = () => resolve();\n            script.onerror = () => reject();\n            document.head.appendChild(script); \n        }\n    });\n}\nfunction open_razorpay_checkout(frm) {\n    frappe.call({\n        method: \"contract_collections.api.create_razorpay_order\",\n        args: { invoice: frm.doc.name },\n        callback: function(r) {\n            console.log(\"Backend response:\", r.message);\n\n            let options = {\n                key: r.message.key_id,                       \n                amount: r.message.amount,\n                currency: \"INR\",\n                order_id: r.message.razorpay_order_id,    \n                name: frm.doc.company,\n                description: `Invoice ${frm.doc.name}`,\n\n                handler: function (response) {\n                    frappe.call({\n                        method: \"contract_collections.api.mark_invoice_paid\",\n                        args: {\n                            invoice: frm.doc.name,\n                            razorpay_payment_id: response.razorpay_payment_id,\n                            razorpay_order_id: response.razorpay_order_id,\n                            razorpay_signature: response.razorpay_signature\n                        },\n                        callback() {\n                            frm.reload_doc();\n                            frappe.msgprint(\"Payment Successful\");\n                        }\n                    });\n                },\n\n                prefill: {\n                    name: frm.doc.customer_name,\n                    email: frm.doc.contact_email || \"\",\n                    contact: frm.doc.contact_mobile || \"\"\n                }\n            };\n\n            new Razorpay(options).open();\n        }\n    });\n}\n",
+  "view": "Form"
+ }
+]
