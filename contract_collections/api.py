@@ -122,10 +122,8 @@ def send_invoice_reminder_function():
     def send_whatsapp_reminder(invoice, recipient_phone):
         """Send WhatsApp reminder via webhook/API (placeholder implementation)"""
         try:
-            # Format phone number (remove spaces, dashes, etc.)
             phone = recipient_phone.replace(" ", "").replace("-", "").replace("+", "")
-            
-            # Prepare WhatsApp message
+        
             message = f"""
                 Hello {invoice.customer},
 
@@ -184,7 +182,7 @@ def send_invoice_reminder_function():
                 "message_script": f"Hello, this is a payment reminder for invoice {invoice.name}. Amount due is {invoice.currency} {invoice.outstanding_amount}. Please make payment by {invoice.due_date}."
             }
         
-            call_api_url = frappe.conf.get("auto_call_api_url") or "https://api.autocall.example.com/trigger"
+            call_api_url = "https://api.autocall.example.com/trigger"
             
             frappe.log_error(
                 title=f"Auto Call Reminder - Invoice {invoice.name}",
@@ -250,8 +248,7 @@ def send_invoice_reminder_function():
             next_date = frappe.utils.add_months(c.next_invoice_date, 3)
         else: 
             next_date = frappe.utils.add_months(c.next_invoice_date, 12)
-        
-     
+    
         frappe.db.set_value("Contract", c.name, {
             "last_invoice_date": c.next_invoice_date,
             "next_invoice_date": next_date
