@@ -151,12 +151,8 @@ scheduler_events = {
         "contract_collections.api.execute"
     ]
 }
-fixtures = [
 
-    {"dt": "Server Script"},
-    {"dt": "Client Script"},
-    {"dt": "Custom Field"},
-]
+
 
 
 
@@ -164,6 +160,11 @@ fixtures = [
 # 	"all": [
 # 		"contract_collections.tasks.all"
 # 	],
+# "cron": {
+#         "30 2 * * *": [
+#             "contract_collections.api.execute"
+#         ]
+#       }
 # 	"daily": [
 # 		"contract_collections.tasks.daily"
 # 	],

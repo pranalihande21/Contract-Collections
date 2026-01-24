@@ -66,7 +66,7 @@ def send_invoice_reminder_function():
     def send_invoice_reminder(invoice_name):
         """Send invoice reminder via Email and WhatsApp"""
         invoice = frappe.get_doc("Sales Invoice", invoice_name)
-        if invoice.custom_reminder_sent or invoice.outstanding_amount <= 0:
+        if invoice.reminder_sent or invoice.outstanding_amount <= 0:
             return
         
         recipient_email = frappe.db.get_value("Address", invoice.customer_address, 'email_id')
@@ -110,12 +110,13 @@ def send_invoice_reminder_function():
             frappe.sendmail(
                 recipients=recipient_email,
                 subject=subject,
-                message=message,
-                content_type="html",  
+                message=message,  
                 reference_doctype="Sales Invoice",
                 reference_name=invoice.name
             )
+
             frappe.log_error(f"Email sent successfully to {recipient_email} for invoice {invoice.name}")
+
         except Exception as e:
             frappe.log_error(f"Email sending failed for invoice {invoice.name}: {str(e)}")
 
